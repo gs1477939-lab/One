@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload de Vídeo Simplificado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --cor-primaria: #6a11cb;
+            --cor-secundaria: #2575fc;
+            --cor-destaque: #ff2d75;
+            --cor-texto: #ffffff;
+            --cor-fundo: #0f0c29;
+            --cor-card: rgba(28, 27, 51, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--cor-fundo) 0%, #24243e 100%);
+            color: var(--cor-texto);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-destaque));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+            font-weight: 800;
+        }
+
+        .subtitulo {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .card {
+            background: var(--cor-card);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: var(--cor-secundaria);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.7rem;
+        }
+
+        .upload-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .upload-option {
+            background: linear-gradient(145deg, rgba(45, 45, 85, 0.6), rgba(35, 35, 70, 0.6));
+            border-radius: 18px;
+            padding: 30px 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+        }
+
+        .upload-option:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--cor-primaria);
+            background: linear-gradient(145deg, rgba(55, 55, 95, 0.7), rgba(45, 45, 80, 0.7));
+        }
+
+        .upload-option i {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: var(--cor-primaria);
+            transition: all 0.3s ease;
+        }
+
+        .upload-option:hover i {
+            color: var(--cor-destaque);
+            transform: scale(1.1);
+        }
+
+        .upload-option h3 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: var(--cor-texto);
+        }
+
+        .upload-option p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-secundaria));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--cor-primaria);
+            color: var(--cor-texto);
+        }
+
+        .btn-outline:hover {
+            background: linear-gradient(to right, var(--cor-primaria), var(--cor-secundaria));
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .preview-area {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .preview-card {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 18px;
+            padding: 1.8rem;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .preview-card h3 {
+            margin-bottom: 1.2rem;
+            color: var(--cor-secundaria);
+            font-size: 1.4rem;
+        }
+
+        .preview-card video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            background: #000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            display: block;
+        }
+
+        .video-info {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            opacity: 0.8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            opacity: 0.6;
+            font-size: 0.9rem;
+            padding: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .upload-options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .upload-option {
+                min-height: 240px;
+                padding: 20px;
+            }
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 3s infinite ease-in-out;
+        }
+        
+        /* Estilos para a gravação */
+        .recording-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .recording-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--cor-destaque);
+        }
+        
+        .recording-preview {
+            width: 100%;
+            max-width: 400px;
+            height: 250px;
+            background-color: #000;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>UPLOAD FLEX</h1>
+            <p class="subtitulo">Escolha como enviar seu vídeo</p>
+        </header>
+
+        <main>
+            <div class="card">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Como você quer enviar seu vídeo?</h2>
+                
+                <div class="upload-options">
+                    <div class="upload-option" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-file-upload pulse"></i>
+                        <h3>Upload Direto</h3>
+                        <p>Selecione um vídeo do seu dispositivo para fazer upload</p>
+                        <button class="btn">
+                            <i class="fas fa-folder-open"></i> Procurar Arquivos
+                        </button>
+                        <input type="file" id="file-input" accept="video/*">
+                    </div>
+                    
+                    <div class="upload-option" id="record-option">
+                        <i class="fas fa-video pulse"></i>
+                        <h3>Gravar Agora</h3>
+                        <p>Use sua câmera para gravar um vídeo diretamente</p>
+                        <button class="btn" id="start-recording">
+                            <i class="fas fa-record-vinyl"></i> Iniciar Gravação
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card hidden" id="preview-section">
+                <h2><i class="fas fa-play-circle"></i> Pré-visualização do Vídeo</h2>
+                
+                <div class="preview-area">
+                    <div class="preview-card">
+                        <h3>Seu Vídeo</h3>
+                        <video id="video-preview" controls></video>
+                        <p id="video-info" class="video-info"></p>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 25px;">
+                    <button class="btn" id="process-btn">
+                        <i class="fas fa-cogs"></i> Processar Vídeo
+                    </button>
+                    <button class="btn btn-outline" id="change-video-btn">
+                        <i class="fas fa-exchange-alt"></i> Trocar Vídeo
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Área de gravação (inicialmente oculta) -->
+            <div class="card hidden" id="recording-section">
+                <h2><i class="fas fa-video"></i> Gravando Vídeo</h2>
+                
+                <div class="recording-preview" id="video-preview-recording">
+                    <div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #666;">
+                        <i class="fas fa-camera" style="font-size: 3rem;"></i>
+                    </div>
+                </div>
+                
+                <div class="recording-controls">
+                    <div class="recording-timer" id="recording-timer">00:00</div>
+                    
+                    <div>
+                        <button class="btn" id="stop-recording">
+                            <i class="fas fa-stop"></i> Parar Gravação
+                        </button>
+                        <button class="btn btn-outline" id="cancel-recording">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Upload Flex © 2023 - Escolha a melhor forma de enviar seus vídeos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('file-input');
+            const recordOption = document.getElementById('record-option');
+            const startRecordingBtn = document.getElementById('start-recording');
+            const videoPreview = document.getElementById('video-preview');
+            const videoInfo = document.getElementById('video-info');
+            const previewSection = document.getElementById('preview-section');
+            const recordingSection = document.getElementById('recording-section');
+            const processBtn = document.getElementById('process-btn');
+            const changeVideoBtn = document.getElementById('change-video-btn');
+            const stopRecordingBtn = document.getElementById('stop-recording');
+            const cancelRecordingBtn = document.getElementById('cancel-recording');
+            const recordingTimer = document.getElementById('recording-timer');
+            
+            let currentVideoFile = null;
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let recordingInterval = null;
+            let recordingSeconds = 0;
+            
+            // Upload tradicional
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleVideoFile(this.files[0]);
+                }
+            });
+            
+            // Iniciar gravação
+            startRecordingBtn.addEventListener('click', function() {
+                startRecording();
+            });
+            
+            // Parar gravação
+            stopRecordingBtn.addEventListener('click', function() {
+                stopRecording();
+            });
+            
+            // Cancelar gravação
+            cancelRecordingBtn.addEventListener('click', function() {
+                cancelRecording();
+            });
+            
+            // Processar vídeo
+            processBtn.addEventListener('click', function() {
+                if (currentVideoFile) {
+                    alert('Processando vídeo...\n\nEm uma implementação completa, o vídeo seria enviado para processamento.');
+                    
+                    // Simulação de processamento
+                    simulateProcessing();
+                } else {
+                    alert('Nenhum vídeo selecionado para processar.');
+                }
+            });
+            
+            // Trocar vídeo
+            changeVideoBtn.addEventListener('click', function() {
+                previewSection.classList.add('hidden');
+                currentVideoFile = null;
+            });
+            
+            // Função para iniciar a gravação
+            function startRecording() {
+                // Simulação de acesso à câmera
+                alert('Em uma implementação real, isso acessaria a câmera do usuário.\n\nPor enquanto, vamos simular a gravação.');
+                
+                // Mostrar a seção de gravação
+                recordingSection.classList.remove('hidden');
+                recordingSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Iniciar temporizador de gravação
+                recordingSeconds = 0;
+                updateRecordingTimer();
+                recordingInterval = setInterval(function() {
+                    recordingSeconds++;
+                    updateRecordingTimer();
+                }, 1000);
+            }
+            
+            // Função para atualizar o temporizador de gravação
+            function updateRecordingTimer() {
+                const minutes = Math.floor(recordingSeconds / 60);
+                const seconds = recordingSeconds % 60;
+                recordingTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            // Função para parar a gravação
+            function stopRecording() {
+                // Parar o temporizador
+                clearInterval(recordingInterval);
+                
+                // Simular a criação de um arquivo de vídeo
+                const blob = new Blob([], { type: 'video/mp4' });
+                const fileName = `gravacao-${new Date().getTime()}.mp4`;
+                
+                // Criar um arquivo a partir do blob
+                const file = new File([blob], fileName, { type: 'video/mp4' });
+                
+                // Ocultar a seção de gravação
+                recordingSection.classList.add('hidden');
+                
+                // Processar o vídeo gravado
+                handleVideoFile(file);
+                
+                alert('Gravação concluída! Agora você pode visualizar e processar o vídeo.');
+            }
+            
+            // Função para cancelar a gravação
+            function cancelRecording() {
+                // Parar o temporizador
+                clearInterval(recordingInterval);
+                
+                // Ocultar a seção de gravação
+                recordingSection.classList.add('hidden');
+                
+                alert('Gravação cancelada.');
+            }
+            
+            // Função para lidar com o arquivo de vídeo
+            function handleVideoFile(file) {
+                if (!file.type.startsWith('video/') && file.type !== '') {
+                    alert('Por favor, selecione um arquivo de vídeo válido.');
+                    return;
+                }
+                
+                currentVideoFile = file;
+                const videoURL = file.type ? URL.createObjectURL(file) : URL.createObjectURL(new Blob([], { type: 'video/mp4' }));
+                
+                videoPreview.src = videoURL;
+                videoPreview.load();
+                
+                // Exibir informações do vídeo
+                videoPreview.addEventListener('loadedmetadata', function() {
+                    const duration = videoPreview.duration || 15; // Valor padrão para gravações simuladas
+                    const minutes = Math.floor(duration / 60);
+                    const seconds = Math.floor(duration % 60);
+                    const sizeMB = file.size ? (file.size / (1024 * 1024)).toFixed(2) : "3.5"; // Tamanho simulado
+                    
+                    videoInfo.textContent = `${file.name} • ${minutes}:${seconds < 10 ? '0' : ''}${seconds} • ${sizeMB} MB`;
+                    
+                    if (duration > 60) {
+                        videoInfo.innerHTML += '<br><span style="color:#ff2d75;">O vídeo será cortado para 60 segundos</span>';
+                    }
+                });
+                
+                previewSection.classList.remove('hidden');
+                previewSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Simular processamento
+            function simulateProcessing() {
+                processBtn.disabled = true;
+                processBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+                
+                // Simular tempo de processamento
+                setTimeout(function() {
+                    processBtn.disabled = false;
+                    processBtn.innerHTML = '<i class="fas fa-cogs"></i> Processar Vídeo';
+                    alert('Processamento concluído! Seu vídeo está pronto.');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+                          </html>
